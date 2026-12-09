@@ -49,7 +49,7 @@ func (parser *CachedParser) ParseIniGraceful(filename string) (*Editorconfig, er
 
 		defer fp.Close()
 
-		iniFile, err := ini.Load(fp)
+		iniFile, err := ini.LoadSources(iniLoadOptions, fp)
 		if err != nil {
 			return empty, nil, fmt.Errorf("error loading ini file %q: %w", filename, err)
 		}
