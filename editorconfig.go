@@ -168,7 +168,7 @@ func (e *Editorconfig) Serialize() ([]byte, error) {
 
 // Write writes the Editorconfig to the Writer in a compatible INI file.
 func (e *Editorconfig) Write(w io.Writer) error {
-	iniFile := ini.Empty()
+	iniFile := ini.Empty(iniLoadOptions)
 
 	iniFile.Section(ini.DefaultSection).Comment = "https://editorconfig.org"
 
@@ -206,9 +206,14 @@ func boolToString(b bool) string {
 	return "false"
 }
 
+// iniLoadOptions keeps ";" and "#" in the middle of a line as part of the
+// value, as the EditorConfig specification has required since 0.15.0. Only a
+// line that starts with one of them is a comment.
+var iniLoadOptions = ini.LoadOptions{IgnoreInlineComment: true} //nolint:gochecknoglobals
+
 // Parse parses from a reader.
 func Parse(r io.Reader) (*Editorconfig, error) {
-	iniFile, err := ini.Load(r)
+	iniFile, err := ini.LoadSources(iniLoadOptions, r)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -223,7 +228,7 @@ func Parse(r io.Reader) (*Editorconfig, error) {
 
 // ParseGraceful parses from a reader with warnings not treated as a fatal error.
 func ParseGraceful(r io.Reader) (*Editorconfig, error, error) {
-	iniFile, err := ini.Load(r)
+	iniFile, err := ini.LoadSources(iniLoadOptions, r)
 	if err != nil {
 		return &Editorconfig{}, nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -235,7 +240,7 @@ func ParseGraceful(r io.Reader) (*Editorconfig, error, error) {
 //
 // Deprecated: use Parse instead.
 func ParseBytes(data []byte) (*Editorconfig, error) {
-	iniFile, err := ini.Load(data)
+	iniFile, err := ini.LoadSources(iniLoadOptions, data)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -252,7 +257,7 @@ func ParseBytes(data []byte) (*Editorconfig, error) {
 //
 // Deprecated: use Parse instead.
 func ParseFile(path string) (*Editorconfig, error) {
-	iniFile, err := ini.Load(path)
+	iniFile, err := ini.LoadSources(iniLoadOptions, path)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}

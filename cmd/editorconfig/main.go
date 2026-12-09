@@ -55,7 +55,7 @@ func main() {
 			log.Fatal(err)
 		}
 
-		iniFile := ini.Empty()
+		iniFile := ini.Empty(ini.LoadOptions{IgnoreInlineComment: true})
 		ini.PrettyFormat = false
 
 		if len(rest) < 2 {
