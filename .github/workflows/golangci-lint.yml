@@ -24,4 +24,4 @@ jobs:
         env:
           GOTOOLCHAIN: local
         with:
-          version: v2.11
+          version: v2.16
