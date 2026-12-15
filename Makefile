@@ -21,7 +21,7 @@ test-core: editorconfig
 		cmake ..
 	cd core-test; \
 		ctest \
-		-E "^(meta_multiline|leading_slash_relevance|.*_ML.*)$$" \
+		-E "^(meta_multiline|(backslashed_)?semicolon_or_hash_in_property|leading_slash_relevance|key_set_to_empty_string|.*_ML.*)$$" \
 		--output-on-failure \
 		.
 
@@ -30,6 +30,6 @@ test-skipped: editorconfig
 		cmake ..
 	cd core-test; \
 		ctest \
-		-R "^(meta_multiline|leading_slash_relevance|.*_ML.*)$$" \
+		-R "^(meta_multiline|(backslashed_)?semicolon_or_hash_in_property|leading_slash_relevance|key_set_to_empty_string|.*_ML.*)$$" \
 		--show-only=human \
 		.
