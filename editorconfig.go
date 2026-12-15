@@ -110,7 +110,7 @@ func (e *Editorconfig) GetDefinitionForFilename(name string) (*Definition, error
 	}
 
 	// The last section has preference over the priors.
-	for i := len(e.Definitions) - 1; i >= 0; i-- {
+	for i := len(e.Definitions) - 1; i >= 0; i-- { //nolint:modernize
 		actualDef := e.Definitions[i]
 		selector := actualDef.Selector
 
@@ -168,7 +168,7 @@ func (e *Editorconfig) Serialize() ([]byte, error) {
 
 // Write writes the Editorconfig to the Writer in a compatible INI file.
 func (e *Editorconfig) Write(w io.Writer) error {
-	iniFile := ini.Empty()
+	iniFile := ini.Empty(ini.LoadOptions{IgnoreInlineComment: true})
 
 	iniFile.Section(ini.DefaultSection).Comment = "https://editorconfig.org"
 
@@ -206,9 +206,15 @@ func boolToString(b bool) string {
 	return "false"
 }
 
+// iniLoadIgnoreInlineComment loads the ini file keeping the ";" and "#" in the
+// middle of the line as part of the value.
+func iniLoadIgnoreInlineComment(r any) (*ini.File, error) {
+	return ini.LoadSources(ini.LoadOptions{IgnoreInlineComment: true}, r) //nolint:wrapcheck
+}
+
 // Parse parses from a reader.
 func Parse(r io.Reader) (*Editorconfig, error) {
-	iniFile, err := ini.Load(r)
+	iniFile, err := iniLoadIgnoreInlineComment(r)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -223,7 +229,7 @@ func Parse(r io.Reader) (*Editorconfig, error) {
 
 // ParseGraceful parses from a reader with warnings not treated as a fatal error.
 func ParseGraceful(r io.Reader) (*Editorconfig, error, error) {
-	iniFile, err := ini.Load(r)
+	iniFile, err := iniLoadIgnoreInlineComment(r)
 	if err != nil {
 		return &Editorconfig{}, nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -235,7 +241,7 @@ func ParseGraceful(r io.Reader) (*Editorconfig, error, error) {
 //
 // Deprecated: use Parse instead.
 func ParseBytes(data []byte) (*Editorconfig, error) {
-	iniFile, err := ini.Load(data)
+	iniFile, err := iniLoadIgnoreInlineComment(data)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}
@@ -252,7 +258,7 @@ func ParseBytes(data []byte) (*Editorconfig, error) {
 //
 // Deprecated: use Parse instead.
 func ParseFile(path string) (*Editorconfig, error) {
-	iniFile, err := ini.Load(path)
+	iniFile, err := iniLoadIgnoreInlineComment(path)
 	if err != nil {
 		return nil, fmt.Errorf("cannot load ini file: %w", err)
 	}

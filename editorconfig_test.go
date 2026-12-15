@@ -177,3 +177,58 @@ func TestPublicTestDefinitionForFilenameWithConfigname(t *testing.T) {
 	assert.Equal(t, false, *def.InsertFinalNewline)
 	assert.Equal(t, false, *def.TrimTrailingWhitespace)
 }
+
+// A ";" or "#" that does not start a line is part of the value since
+// version 0.15.0 of the specification.
+const noInlineComments = `root = true
+
+; comment
+# comment
+[*]
+semicolon = value; not comment
+space_semicolon = value ; not comment
+space_hash = value # not comment
+hash = value#not comment
+backslash = value \; not comment
+all = a ;) # b
+`
+
+func testNoInlineComments(t *testing.T, ec *Editorconfig) {
+	t.Helper()
+
+	assert.Equal(t, 1, len(ec.Definitions))
+
+	raw := ec.Definitions[0].Raw
+	assert.Equal(t, "value; not comment", raw["semicolon"])
+	assert.Equal(t, "value ; not comment", raw["space_semicolon"])
+	assert.Equal(t, "value # not comment", raw["space_hash"])
+	assert.Equal(t, "value#not comment", raw["hash"])
+	assert.Equal(t, `value \; not comment`, raw["backslash"])
+	assert.Equal(t, "a ;) # b", raw["all"])
+}
+
+func TestParseNoInlineComments(t *testing.T) {
+	t.Parallel()
+
+	ec, err := Parse(strings.NewReader(noInlineComments))
+	assert.Nil(t, err)
+
+	testNoInlineComments(t, ec)
+}
+
+func TestWriteNoInlineComments(t *testing.T) {
+	t.Parallel()
+
+	ec, err := Parse(strings.NewReader(noInlineComments))
+	assert.Nil(t, err)
+
+	var sb strings.Builder
+
+	assert.Nil(t, ec.Write(&sb))
+	assert.Equal(t, false, strings.Contains(sb.String(), "`"))
+
+	written, err := Parse(strings.NewReader(sb.String()))
+	assert.Nil(t, err)
+
+	testNoInlineComments(t, written)
+}
