@@ -115,6 +115,17 @@ In the example above, the package will automatically search for
 
 Until it reaches a file with `root = true` or the root of the filesystem.
 
+#### Explicitly unset properties
+
+A closer `.editorconfig` can cancel an inherited property by setting it to
+`unset`. In string fields such as `Definition.EndOfLine`, the result is
+`editorconfig.UnsetValue` rather than an empty string. Both mean the caller
+should leave that setting at its default, not apply the literal value.
+
+For example, if a parent sets `end_of_line = crlf` and a child sets
+`end_of_line = unset`, do not apply either `crlf` or `unset` to the child's
+files. A later matching section can still supply an explicit line ending.
+
 ### Generating a .editorconfig file
 
 You can easily convert a Editorconfig struct to a compatible INI file:
