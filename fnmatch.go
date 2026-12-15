@@ -85,15 +85,18 @@ func translate(pattern string) string { //nolint:funlen,gocognit,gocyclo,cyclop
 		case '?':
 			fmt.Fprintf(&result, "[^%s]", pathSeparator)
 		case '[':
-			if inBrackets { //nolint:nestif
+			if inBrackets {
 				result.WriteString("\\[")
 			} else {
 				hasSlash := false
+				hasClose := false
 				res := strings.Builder{}
 
 				p := index
 				for p < length {
 					if pat[p] == ']' && pat[p-1] != '\\' {
+						hasClose = true
+
 						break
 					}
 
@@ -108,18 +111,21 @@ func translate(pattern string) string { //nolint:funlen,gocognit,gocyclo,cyclop
 					p++
 				}
 
-				if hasSlash {
+				switch {
+				case hasSlash:
 					result.WriteString("\\[" + res.String())
 
 					index = p + 1
-				} else {
-					if index < length && pat[index] == '!' || pat[index] == '^' {
-						result.WriteString("[^")
+				case !hasClose:
+					// Unclosed bracket: treat the '[' as a literal,
+					// like the reference implementations do.
+					result.WriteString("\\[")
+				case index < length && (pat[index] == '!' || pat[index] == '^'):
+					result.WriteString("[^")
 
-						index++
-					} else {
-						result.WriteRune('[')
-					}
+					index++
+				default:
+					result.WriteRune('[')
 
 					inBrackets = true
 				}
