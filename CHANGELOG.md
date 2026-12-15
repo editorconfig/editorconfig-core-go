@@ -1,5 +1,13 @@
 # Change log
 
+## v2.7.0 - 2026-12-15
+
+- Target Go 1.26
+- Bump x/mod to 0.44
+- Bump ini.v1 to 1.68.0
+- Pass octhohorpe in value tests (@driftwright)
+- Fix panic when encountering unclosed bracket (@amalsaidov)
+
 ## v2.6.5 - 2026-09-16
 
 - Target Go 1.25
