@@ -8,12 +8,11 @@ A [Editorconfig][editorconfig] file parser and manipulator for Go.
 
 ## Missing features
 
-- escaping comments in values, probably in [go-ini/ini](https://github.com/go-ini/ini)
 - [adjacent nested braces](https://github.com/editorconfig/editorconfig-core-test/pull/44)
 
 ## Installing
 
-We recommend the use of Go 1.17+ modules for this package. Lower versions, such as 1.13, should be fine.
+We recommend the use of Go 1.26+ modules for this package. Lower versions, such as 1.25, should be fine.
 
 Import by the same path. The package name you will use to access it is
 `editorconfig`.

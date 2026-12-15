@@ -90,9 +90,9 @@ func TestFnmatchUnclosedBracket(t *testing.T) {
 		match   string
 		noMatch string
 	}{
-		{"foo[", "foo[", "foo"},
+		{"bar[", "bar[", "bar"},
 		{"[", "[", "x"},
-		{"a[bc", "a[bc", "abc"},
+		{"d[ef", "d[ef", "def"},
 	}
 
 	for _, test := range tests {
