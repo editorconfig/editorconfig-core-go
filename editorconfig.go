@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"gopkg.in/ini.v1"
+	"unknwon.dev/ini/v2"
 )
 
 const (
@@ -66,7 +66,7 @@ func newEditorconfig(iniFile *ini.File) (*Editorconfig, error, error) {
 	rootKey.SetValue(strings.ToLower(rootKey.Value()))
 	editorConfig.Root = rootKey.MustBool(false)
 
-	for _, sectionStr := range iniFile.SectionStrings() {
+	for _, sectionStr := range iniFile.SectionNames() {
 		if sectionStr == ini.DefaultSection || len(sectionStr) > MaxSectionLength {
 			continue
 		}
@@ -81,7 +81,7 @@ func newEditorconfig(iniFile *ini.File) (*Editorconfig, error, error) {
 		}
 
 		// Shallow copy all the properties
-		for k, v := range iniSection.KeysHash() {
+		for k, v := range iniSection.KeyValues() {
 			raw[strings.ToLower(k)] = v
 		}
 
@@ -168,16 +168,16 @@ func (e *Editorconfig) Serialize() ([]byte, error) {
 
 // Write writes the Editorconfig to the Writer in a compatible INI file.
 func (e *Editorconfig) Write(w io.Writer) error {
-	iniFile := ini.Empty(ini.LoadOptions{IgnoreInlineComment: true})
+	iniFile := ini.Empty(ini.IgnoreInlineComment(true))
 
-	iniFile.Section(ini.DefaultSection).Comment = "https://editorconfig.org"
+	iniFile.Section(ini.DefaultSection).SetComment("https://editorconfig.org")
 
 	if e.Root {
 		iniFile.Section(ini.DefaultSection).Key("root").SetValue(boolToString(e.Root))
 	}
 
 	for _, d := range e.Definitions {
-		d.InsertToIniFile(iniFile)
+		d.InsertToIniFileV2(iniFile)
 	}
 
 	_, err := iniFile.WriteTo(w)
@@ -209,7 +209,7 @@ func boolToString(b bool) string {
 // iniLoadIgnoreInlineComment loads the ini file keeping the ";" and "#" in the
 // middle of the line as part of the value.
 func iniLoadIgnoreInlineComment(r any) (*ini.File, error) {
-	return ini.LoadSources(ini.LoadOptions{IgnoreInlineComment: true}, r) //nolint:wrapcheck
+	return ini.Load(r, ini.IgnoreInlineComment(true)) //nolint:wrapcheck
 }
 
 // Parse parses from a reader.

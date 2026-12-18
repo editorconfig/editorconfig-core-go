@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/mod/semver"
 	"gopkg.in/ini.v1"
+	iniv2 "unknwon.dev/ini/v2"
 )
 
 // Definition represents a definition inside the .editorconfig file.
@@ -33,8 +34,20 @@ func NewDefinition(config Config) (*Definition, error) {
 	return config.Load(config.Path)
 }
 
+// InsertToIniFileV2 writes the definition into a ini file.
+func (d *Definition) InsertToIniFileV2(iniFile *iniv2.File) {
+	d.insertToInitFile(iniFileV2{iniFile})
+}
+
 // InsertToIniFile writes the definition into a ini file.
-func (d *Definition) InsertToIniFile(iniFile *ini.File) { //nolint:funlen,gocognit,cyclop
+//
+// Deprecated: use the InsertToIniFileV2 that uses unknown.dev/ini/v2.
+func (d *Definition) InsertToIniFile(iniFile *ini.File) {
+	d.insertToInitFile(iniFileV1{iniFile})
+}
+
+// insertToInitFile write the definition into a ini file.
+func (d *Definition) insertToInitFile(iniFile iniFile) { //nolint:funlen,gocognit,cyclop
 	iniSec := iniFile.Section(d.Selector)
 
 	for k, v := range d.Raw {
