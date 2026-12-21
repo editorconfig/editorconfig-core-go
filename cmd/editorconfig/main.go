@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"gopkg.in/ini.v1"
+	"unknwon.dev/ini/v2"
 
 	"github.com/editorconfig/editorconfig-core-go/v2"
 )
@@ -55,8 +55,7 @@ func main() {
 			log.Fatal(err)
 		}
 
-		iniFile := ini.Empty(ini.LoadOptions{IgnoreInlineComment: true})
-		ini.PrettyFormat = false
+		iniFile := ini.Empty(ini.IgnoreInlineComment(true))
 
 		if len(rest) < 2 {
 			def.Selector = ini.DefaultSection
@@ -64,9 +63,9 @@ func main() {
 			def.Selector = file
 		}
 
-		def.InsertToIniFile(iniFile)
+		def.InsertToIniFileV2(iniFile)
 
-		_, err = iniFile.WriteTo(os.Stdout)
+		_, err = iniFile.Write(os.Stdout, ini.AlignDelimiters(false))
 		if err != nil {
 			log.Fatal(err)
 		}
