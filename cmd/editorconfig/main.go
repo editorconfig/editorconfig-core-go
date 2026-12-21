@@ -57,8 +57,6 @@ func main() {
 
 		iniFile := ini.Empty(ini.IgnoreInlineComment(true))
 
-		ini.AlignDelimiters(false)
-
 		if len(rest) < 2 {
 			def.Selector = ini.DefaultSection
 		} else {
@@ -67,7 +65,7 @@ func main() {
 
 		def.InsertToIniFileV2(iniFile)
 
-		_, err = iniFile.WriteTo(os.Stdout)
+		_, err = iniFile.Write(os.Stdout, ini.AlignDelimiters(false))
 		if err != nil {
 			log.Fatal(err)
 		}
