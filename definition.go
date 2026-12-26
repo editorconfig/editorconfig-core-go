@@ -110,7 +110,10 @@ func (d *Definition) InsertToIniFile(iniFile *ini.File) { //nolint:funlen,gocogn
 func (d *Definition) normalize() error {
 	var result error
 
-	d.Charset = strings.ToLower(d.Charset)
+	// Keys are case-insensitive, so read them from Raw (lowercased keys)
+	// rather than from the case-sensitive ini struct mapping.
+	d.Charset = strings.ToLower(d.Raw["charset"])
+	d.IndentSize = strings.ToLower(d.Raw["indent_size"])
 	d.EndOfLine = strings.ToLower(d.Raw["end_of_line"])
 	d.IndentStyle = strings.ToLower(d.Raw["indent_style"])
 
