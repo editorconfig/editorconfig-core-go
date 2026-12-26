@@ -232,3 +232,19 @@ func TestWriteNoInlineComments(t *testing.T) {
 
 	testNoInlineComments(t, written)
 }
+
+// Pair keys are case-insensitive and the values of indent_size, charset, etc.
+// are case-insensitive too: https://spec.editorconfig.org/#supported-pairs
+func TestParseMixedCaseKeysAndValues(t *testing.T) {
+	t.Parallel()
+
+	ec, err := Parse(strings.NewReader("[*]\nCharset = UTF-8\nINDENT_SIZE = TAB\nIndent_Style = Space\n"))
+	assert.Nil(t, err)
+
+	def, err := ec.GetDefinitionForFilename("a.go")
+	assert.Nil(t, err)
+
+	assert.Equal(t, CharsetUTF8, def.Charset)
+	assert.Equal(t, IndentStyleTab, def.IndentSize)
+	assert.Equal(t, IndentStyleSpaces, def.IndentStyle)
+}
