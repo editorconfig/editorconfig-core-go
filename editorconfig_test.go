@@ -216,6 +216,18 @@ func TestParseNoInlineComments(t *testing.T) {
 	testNoInlineComments(t, ec)
 }
 
+// A file is read one line at a time, a trailing backslash does not join lines.
+func TestParseTrailingBackslash(t *testing.T) {
+	t.Parallel()
+
+	ec, err := Parse(strings.NewReader("[*]\nfoo = C:\\dir\\\nindent_size = 4\n"))
+	assert.Nil(t, err)
+
+	assert.Equal(t, 1, len(ec.Definitions))
+	assert.Equal(t, `C:\dir\`, ec.Definitions[0].Raw["foo"])
+	assert.Equal(t, "4", ec.Definitions[0].IndentSize)
+}
+
 func TestWriteNoInlineComments(t *testing.T) {
 	t.Parallel()
 
