@@ -207,9 +207,10 @@ func boolToString(b bool) string {
 }
 
 // iniLoadIgnoreInlineComment loads the ini file keeping the ";" and "#" in the
-// middle of the line as part of the value.
+// middle of the line as part of the value. A trailing backslash is part of the
+// value too and does not continue it on the next line.
 func iniLoadIgnoreInlineComment(r any) (*ini.File, error) {
-	return ini.LoadSources(ini.LoadOptions{IgnoreInlineComment: true}, r) //nolint:wrapcheck
+	return ini.LoadSources(ini.LoadOptions{IgnoreContinuation: true, IgnoreInlineComment: true}, r) //nolint:wrapcheck
 }
 
 // Parse parses from a reader.
